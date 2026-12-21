@@ -86,7 +86,9 @@ await build({
       }
     });
     await page.goto("https://registro-gallero.test");
-    await page.waitForFunction(() => document.documentElement.dataset.engine === "rust");
+    await page.waitForFunction(
+      () => document.documentElement.dataset.engine === "rust",
+    );
     await page
       .getByRole("button", { name: "Registrar gallo", exact: true })
       .waitFor();
@@ -331,6 +333,26 @@ await build({
     }
     await page.setViewportSize({ width: 393, height: 852 });
     await navigate("Mis gallos");
+    const advanced = page.locator(".advanced-filters");
+    await advanced.locator("summary").click();
+    await advanced.getByLabel("Mes de nacimiento").selectOption("01");
+    await advanced.locator("summary").click();
+    assert.match(await advanced.locator("summary").innerText(), /1 activo/);
+    assert.match(
+      await page.locator(".result-summary [role=status]").innerText(),
+      /de 1630 registros/,
+    );
+    await page
+      .getByRole("button", { name: "Ver todos / limpiar filtros" })
+      .click();
+    assert.doesNotMatch(
+      await advanced.locator("summary").innerText(),
+      /activo/,
+    );
+    assert.equal(
+      await page.locator(".result-summary [role=status]").innerText(),
+      "1630 registros",
+    );
     await page
       .getByRole("textbox", { name: "Buscar un gallo" })
       .fill("Manual 0000");

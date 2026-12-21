@@ -396,3 +396,29 @@ dialog.wide-dialog { width: min(1120px, calc(100% - 16px)); }
 @media (max-width: 820px) {
   .ancestor-branch-links { display: none; }
 }
+
+/* Navigation, search feedback and sections of the animal form */
+.sidebar nav { gap: 18px; padding-bottom: 16px; }
+.nav-group { display: grid; gap: 5px; }
+.nav-group + .nav-group { border-top: 1px solid var(--line); padding-top: 14px; }
+.nav-group .nav-label { color: var(--muted); font-size: 12px; letter-spacing: normal; padding-bottom: 4px; }
+.advanced-filters > summary { font-size: 14px; min-height: 44px; }
+.filter-count { background: #e8efe1; color: #244c3e; border-radius: 100px; padding: 2px 9px; font-weight: 600; }
+.result-summary { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; font-size: 14px; font-weight: 600; }
+.result-summary button { min-height: 44px; }
+.list-actions { align-items: center; }
+.bird-form-section { min-inline-size: 0; margin: 20px 0; padding: 2px 16px 16px; border: 1px solid var(--line); border-radius: 10px; }
+.bird-form-section > legend { padding-inline: 6px; font-weight: 700; }
+.bird-form-section .form-grid { margin: 12px 0 0; }
+.bird-form-section .life-fields { margin-bottom: 0; }
+.form-lineage { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; justify-content: space-between; padding: 14px 16px; background: #f1f5eb; border: 1px solid var(--line); border-radius: 10px; }
+.form-lineage h3 { margin: 0 0 4px; }
+.form-lineage p { margin: 0; }
+@media (max-width: 600px) {
+  .list-actions { align-items: stretch; }
+  .form-lineage .btn { width: 100%; }
+}
+@media (max-width: 1100px) {
+  .header-btn { flex-direction: column; gap: 3px; width: 58px; min-width: 58px; min-height: 48px; padding: 4px; font-size: 11px; line-height: 1.2; }
+  .header-action-suffix { display: none; }
+}

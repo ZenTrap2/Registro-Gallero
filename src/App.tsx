@@ -58,7 +58,6 @@ import {
   Check,
   X,
   ChevronRight,
-  Leaf,
   ShieldCheck,
   MoreHorizontal,
   Trash2,
@@ -103,6 +102,20 @@ const fmt = (d: string) =>
       })
     : "Sin datos registrados";
 const age = birdAge;
+const pageDescriptions: Record<string, string> = {
+  Resumen: "Revisa los próximos controles y cuidados pendientes.",
+  "Mis gallos":
+    "Busca, compara y selecciona animales para guardar o compartir sus fichas.",
+  Linaje: "Elige un animal para consultar su árbol genealógico.",
+  "Salud y cuidados":
+    "Registra revisiones, vacunas y otros cuidados, y consulta sus seguimientos.",
+  Reportes: "Consulta los totales del criadero y el espacio de almacenamiento.",
+  Criaderos: "Registra y edita los criaderos que puedes asignar a cada animal.",
+  Ayuda: "Consulta cómo usar cada función y guardar una copia de tus datos.",
+  Administración:
+    "Gestiona los campos, las categorías y el acceso a la configuración.",
+};
+
 export default function App() {
   useViewport();
   const [db, setDb] = useState<Database>({ birds: [], events: [] }),
@@ -286,6 +299,8 @@ export default function App() {
   );
   const deferredSearch = useDeferredValue(search);
   const filters: BirdFilters = { search, breed, status, ...extraFilters };
+  const hasFilters = Object.values(filters).some((value) => value?.trim());
+  const searchPending = deferredSearch !== search;
   const birds = useMemo(
     () =>
       filterBirds(db, {
@@ -536,8 +551,10 @@ export default function App() {
               }}
               disabled={!loaded}
             >
-              <Upload size={16} />
-              Importar datos
+              <Upload size={16} aria-hidden="true" />
+              <span>
+                Importar<span className="header-action-suffix"> datos</span>
+              </span>
             </button>
             <button
               className="btn header-btn"
@@ -549,36 +566,20 @@ export default function App() {
               }}
               disabled={!loaded}
             >
-              <Download size={16} />
-              Exportar datos
+              <Download size={16} aria-hidden="true" />
+              <span>
+                Exportar<span className="header-action-suffix"> datos</span>
+              </span>
             </button>
           </header>
           <main id="main-content" aria-busy={!loaded || busy}>
             <div className="page-heading">
               <div>
-                <h1 tabIndex={-1}>
-                  {active
-                    ? active.name
-                    : page === "Resumen"
-                      ? "Tu criadero, en orden."
-                      : page}
-                </h1>
+                <h1 tabIndex={-1}>{active ? active.name : page}</h1>
                 <p>
                   {active
                     ? `${active.code} · Ficha individual`
-                    : page === "Resumen"
-                      ? "Cada registro cuenta una historia. Cada cuidado hace la diferencia."
-                      : page === "Mis gallos"
-                        ? "Conoce y cuida a cada integrante de tu criadero."
-                        : page === "Linaje"
-                          ? "Una historia que comienza con sus raíces."
-                          : page === "Criaderos"
-                            ? "Gestiona los espacios donde viven tus gallos."
-                            : page === "Ayuda"
-                              ? "Conoce las funciones y encuentra lo que necesitas."
-                              : page === "Reportes"
-                                ? "Una mirada clara al bienestar de tu criadero."
-                                : "El bienestar de tu criadero, día a día."}
+                    : pageDescriptions[page]}
                 </p>
               </div>
               <button
@@ -877,17 +878,10 @@ export default function App() {
                   <div className="overview-grid">
                     <section className="welcome-card">
                       <div className="welcome-copy">
-                        <span className="pill">
-                          <Leaf size={13} /> CRIAR CON PROPÓSITO
-                        </span>
-                        <h2>
-                          Conocer su historia.
-                          <br />
-                          Cuidar su futuro.
-                        </h2>
+                        <h2>Árbol genealógico</h2>
                         <p>
-                          Su origen, su salud y cada etapa de su vida,
-                          <br className="desktop" /> en un solo lugar.
+                          Consulta los padres y ancestros registrados de cada
+                          animal.
                         </p>
                         <button
                           className="btn cream"
@@ -901,9 +895,6 @@ export default function App() {
                         <Rooster />
                         <span className="art-leaf leaf-one">✧</span>
                         <span className="art-leaf leaf-two">✧</span>
-                        <div className="art-caption">
-                          BIENESTAR EN CADA ETAPA
-                        </div>
                       </div>
                     </section>
                     <section className="panel agenda">
@@ -951,10 +942,6 @@ export default function App() {
                       compact
                     />
                   </section>
-                  <div className="bottom-message">
-                    <Leaf size={15} /> El cuidado responsable empieza por
-                    conocerlos.
-                  </div>
                 </>
               ) : page === "Mis gallos" ? (
                 <section className="panel records">
@@ -1028,12 +1015,25 @@ export default function App() {
                     }}
                   />
                   <div className="list-actions">
-                    <button className="btn" onClick={resetFilters}>
-                      Ver todos / limpiar filtros
-                    </button>
+                    <div className="result-summary">
+                      <span role="status" aria-atomic="true">
+                        {searchPending
+                          ? "Buscando…"
+                          : hasFilters
+                            ? `${birds.length} de ${db.birds.length} registros`
+                            : birds.length === 1
+                              ? "1 registro"
+                              : `${birds.length} registros`}
+                      </span>
+                      {hasFilters && (
+                        <button className="text-button" onClick={resetFilters}>
+                          Ver todos / limpiar filtros
+                        </button>
+                      )}
+                    </div>
                     <button
                       className="btn"
-                      disabled={!birds.length || busy}
+                      disabled={!birds.length || busy || searchPending}
                       onClick={() => {
                         setExportScope("filtered");
                         setExportOpen(true);
@@ -1047,7 +1047,7 @@ export default function App() {
                     records={birds}
                     selected={selectedRows}
                     change={setSelectedRows}
-                    disabled={busy}
+                    disabled={busy || searchPending}
                   >
                     <button
                       className="btn primary"
@@ -1470,180 +1470,199 @@ function BirdForm({
         }}
       >
         <p className="form-intro">
-          Lo esencial para conocerlo y cuidarlo. Los campos con * son
-          obligatorios.
+          Los campos con * son obligatorios. Puedes completar los otros datos
+          más adelante.
         </p>
-        <div className="form-grid">
-          {[
-            ["name", "Nombre *", "text"],
-            [
-              "code",
-              ancestorMode ? "Código / placa (opcional)" : "Código / placa *",
-              "text",
-            ],
-            ["birth", "Fecha de nacimiento", "date"],
-            ["age", "Edad aproximada (si no conoces la fecha)", "text"],
-            ["breed", cfg.catalogs.breed.label, "text"],
-            ["color", cfg.catalogs.color.label, "text"],
-            ["origin", "Procedencia (opcional)", "text"],
-            ["mark", "Marca o identificación visible (opcional)", "text"],
-          ]
-            .filter(
-              ([k]) =>
-                !(k === "breed" || k === "color") ||
-                cfg.catalogs[k].active !== false,
-            )
-            .map(([k, label, type]) => (
-              <label key={k}>
-                {label}
-                <input
-                  required={k === "name" || (k === "code" && !ancestorMode)}
-                  maxLength={150}
-                  list={
-                    ["breed", "color"].includes(k) ? `options-${k}` : undefined
-                  }
-                  type={type}
-                  max={type === "date" ? today() : undefined}
-                  value={String(b[k as keyof Bird] ?? "")}
-                  onChange={(e) => field(k as keyof Bird, e.target.value)}
-                />
-              </label>
-            ))}
-          <datalist id="options-breed">
-            {cfg.catalogs.breed.options.map((v) => (
-              <option key={v} value={v} />
-            ))}
-          </datalist>
-          <datalist id="options-color">
-            {cfg.catalogs.color.options.map((v) => (
-              <option key={v} value={v} />
-            ))}
-          </datalist>
-          <label>
-            Criadero actual (opcional)
-            <select
-              value={b.farmId || ""}
-              onChange={(e) => field("farmId", e.target.value)}
-            >
-              <option value="">Sin criadero asignado</option>
-              {farms.map((f) => (
-                <option key={f.id} value={f.id}>
-                  {f.name}
-                </option>
+        <fieldset className="bird-form-section">
+          <legend>Identificación</legend>
+          <div className="form-grid">
+            {[
+              ["name", "Nombre *", "text"],
+              [
+                "code",
+                ancestorMode ? "Código / placa (opcional)" : "Código / placa *",
+                "text",
+              ],
+              ["birth", "Fecha de nacimiento", "date"],
+              ["age", "Edad aproximada (si no conoces la fecha)", "text"],
+              ["breed", cfg.catalogs.breed.label, "text"],
+              ["color", cfg.catalogs.color.label, "text"],
+              ["origin", "Procedencia (opcional)", "text"],
+              ["mark", "Marca o identificación visible (opcional)", "text"],
+            ]
+              .filter(
+                ([k]) =>
+                  !(k === "breed" || k === "color") ||
+                  cfg.catalogs[k].active !== false,
+              )
+              .map(([k, label, type]) => (
+                <label key={k}>
+                  {label}
+                  <input
+                    required={k === "name" || (k === "code" && !ancestorMode)}
+                    maxLength={150}
+                    list={
+                      ["breed", "color"].includes(k)
+                        ? `options-${k}`
+                        : undefined
+                    }
+                    type={type}
+                    max={type === "date" ? today() : undefined}
+                    value={String(b[k as keyof Bird] ?? "")}
+                    onChange={(e) => field(k as keyof Bird, e.target.value)}
+                  />
+                </label>
               ))}
-            </select>
-            <small className="field-help">
-              Crea o edita los criaderos en la pestaña «Criaderos».
-            </small>
-          </label>
-          {cfg.catalogs.purpose.active !== false && (
+            <datalist id="options-breed">
+              {cfg.catalogs.breed.options.map((v) => (
+                <option key={v} value={v} />
+              ))}
+            </datalist>
+            <datalist id="options-color">
+              {cfg.catalogs.color.options.map((v) => (
+                <option key={v} value={v} />
+              ))}
+            </datalist>
             <label>
-              {cfg.catalogs.purpose.label} (opcional)
+              Criadero actual (opcional)
               <select
-                value={b.purpose || ""}
-                onChange={(e) => field("purpose", e.target.value)}
+                value={b.farmId || ""}
+                onChange={(e) => field("farmId", e.target.value)}
               >
-                <option value="">Sin datos registrados</option>
-                {cfg.catalogs.purpose.options.map((p) => (
-                  <option key={p}>{p}</option>
+                <option value="">Sin criadero asignado</option>
+                {farms.map((f) => (
+                  <option key={f.id} value={f.id}>
+                    {f.name}
+                  </option>
                 ))}
               </select>
+              <small className="field-help">
+                Crea o edita los criaderos en la pestaña «Criaderos».
+              </small>
             </label>
-          )}
-          <label>
-            {cfg.plLabel} (opcional)
-            <input
-              type="number"
-              inputMode="numeric"
-              min="0"
-              max="9007199254740991"
-              step="1"
-              placeholder="Sin datos registrados"
-              value={b.pl ?? ""}
-              onChange={(e) => field("pl", e.target.value)}
-            />
-          </label>
-          <label>
-            Peso en kg (opcional)
-            <input
-              type="number"
-              inputMode="decimal"
-              min="0.001"
-              step="0.001"
-              placeholder="Ej.: 2,5"
-              value={b.weightKg ?? ""}
-              onChange={(e) => field("weightKg", e.target.value)}
-            />
-          </label>
-          <label>
-            Fecha de ingreso
-            <input
-              type="date"
-              max={today()}
-              value={b.arrival}
-              onChange={(e) => field("arrival", e.target.value)}
-            />
-          </label>
-          {cfg.catalogs.status.active !== false && (
+            {cfg.catalogs.purpose.active !== false && (
+              <label>
+                {cfg.catalogs.purpose.label} (opcional)
+                <select
+                  value={b.purpose || ""}
+                  onChange={(e) => field("purpose", e.target.value)}
+                >
+                  <option value="">Sin datos registrados</option>
+                  {cfg.catalogs.purpose.options.map((p) => (
+                    <option key={p}>{p}</option>
+                  ))}
+                </select>
+              </label>
+            )}
             <label>
-              {cfg.catalogs.status.label}
-              <select
-                value={b.status}
-                onChange={(e) => field("status", e.target.value)}
-              >
-                {cfg.catalogs.status.options.map((s) => (
-                  <option key={s}>{s}</option>
-                ))}
-              </select>
-            </label>
-          )}
-          <label>
-            Última revisión
-            <input
-              type="date"
-              max={today()}
-              value={b.lastReview}
-              onChange={(e) => field("lastReview", e.target.value)}
-            />
-          </label>
-        </div>
-        <fieldset className="life-fields">
-          <legend>Estado vital (opcional)</legend>
-          <label className="checkbox">
-            <input
-              type="checkbox"
-              checked={b.deceased === true}
-              onChange={(e) =>
-                setB({
-                  ...b,
-                  deceased: e.target.checked,
-                  deathDate: e.target.checked ? b.deathDate : "",
-                })
-              }
-            />
-            Fallecido
-          </label>
-          {b.deceased && (
-            <label>
-              Fecha de fallecimiento (opcional)
+              {cfg.plLabel} (opcional)
               <input
-                type="date"
-                value={b.deathDate || ""}
-                min={b.birth || undefined}
-                max={today()}
-                onChange={(e) => setB({ ...b, deathDate: e.target.value })}
+                type="number"
+                inputMode="numeric"
+                min="0"
+                max="9007199254740991"
+                step="1"
+                placeholder="Sin datos registrados"
+                value={b.pl ?? ""}
+                onChange={(e) => field("pl", e.target.value)}
               />
             </label>
-          )}
+            <label>
+              Peso en kg (opcional)
+              <input
+                type="number"
+                inputMode="decimal"
+                min="0.001"
+                step="0.001"
+                placeholder="Ej.: 2,5"
+                value={b.weightKg ?? ""}
+                onChange={(e) => field("weightKg", e.target.value)}
+              />
+            </label>
+          </div>
+        </fieldset>
+        <fieldset className="bird-form-section">
+          <legend>Ingreso, salud y estado vital</legend>
+          <div className="form-grid">
+            <label>
+              Fecha de ingreso
+              <input
+                type="date"
+                max={today()}
+                value={b.arrival}
+                onChange={(e) => field("arrival", e.target.value)}
+              />
+            </label>
+            {cfg.catalogs.status.active !== false && (
+              <label>
+                {cfg.catalogs.status.label}
+                <select
+                  value={b.status}
+                  onChange={(e) => field("status", e.target.value)}
+                >
+                  {cfg.catalogs.status.options.map((s) => (
+                    <option key={s}>{s}</option>
+                  ))}
+                </select>
+              </label>
+            )}
+            <label>
+              Última revisión
+              <input
+                type="date"
+                max={today()}
+                value={b.lastReview}
+                onChange={(e) => field("lastReview", e.target.value)}
+              />
+            </label>
+          </div>
+          <fieldset className="life-fields">
+            <legend>Estado vital (opcional)</legend>
+            <label className="checkbox">
+              <input
+                type="checkbox"
+                checked={b.deceased === true}
+                onChange={(e) =>
+                  setB({
+                    ...b,
+                    deceased: e.target.checked,
+                    deathDate: e.target.checked ? b.deathDate : "",
+                  })
+                }
+              />
+              Fallecido
+            </label>
+            {b.deceased && (
+              <label>
+                Fecha de fallecimiento (opcional)
+                <input
+                  type="date"
+                  value={b.deathDate || ""}
+                  min={b.birth || undefined}
+                  max={today()}
+                  onChange={(e) => setB({ ...b, deathDate: e.target.value })}
+                />
+              </label>
+            )}
+          </fieldset>
         </fieldset>
         {!ancestorMode && (
-          <button
-            type="button"
-            className="btn"
-            onClick={() => setAncestryOpen(true)}
-          >
-            <GitFork size={17} /> Ancestros
-          </button>
+          <div className="form-lineage">
+            <div>
+              <h3>Genealogía</h3>
+              <p>
+                Añade hasta cuatro generaciones. Puedes escribir los nombres o
+                elegir animales del registro.
+              </p>
+            </div>
+            <button
+              type="button"
+              className="btn"
+              onClick={() => setAncestryOpen(true)}
+            >
+              <GitFork size={17} /> Ancestros
+            </button>
+          </div>
         )}
         <div className="form-grid">
           <CustomFieldInputs

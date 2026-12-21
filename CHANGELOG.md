@@ -1,5 +1,9 @@
 # Registro de cambios
 
+## 2026-12-21 · Interfaz en rust-v2
+
+- RG-009 · Secciones de navegación agrupadas, textos de pantalla más directos, botones de importación y exportación con texto en móvil, recuento de resultados y filtros activos, y formulario dividido por temas. Conserva todos los campos y acciones. Alcance acordado para 2.0.
+
 ## 2026-12-21 · 2.0.0-alpha.1 · rama rust-v2
 
 - RG-001 · Referencia 1.x fijada en 7ee8775, sin cambios en main ni en el sitio publicado. Comparación reproducible con esa revisión.

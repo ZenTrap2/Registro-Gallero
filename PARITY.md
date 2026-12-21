@@ -14,4 +14,6 @@ Base 1.x en 7ee8775. La interfaz compartida mantiene el comportamiento existente
 | RG-007 | PDF y reportes | Motor anterior | Comparar documentos exportados |
 | RG-008 | Categorías, PIN y recuperación | Motor anterior | Probar migración de configuración y acceso |
 
+| RG-009 | Navegación, filtros y formulario originales | Interfaz reorganizada en rust-v2 con las mismas funciones | Ajuste visual exclusivo de 2.0 por indicación del usuario |
+
 Los cambios arquitectónicos RG-002 a RG-004 son exclusivos de 2.0. No hay correcciones funcionales pendientes de portar a main en este corte.

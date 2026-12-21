@@ -5,7 +5,7 @@ import {
   Pencil,
   Warehouse,
   HelpCircle,
-  Search,
+  SlidersHorizontal,
   Download,
 } from "lucide-react";
 import { type Database, type Farm, type BirdFilters, purposes } from "./data";
@@ -195,12 +195,25 @@ export function AdvancedFilters({
   const cfg = useSettings();
   const change = (k: keyof BirdFilters, v: string) =>
     setFilters({ ...filters, [k]: v });
+  const activeCount = [
+    filters.farmId,
+    filters.month,
+    filters.year,
+    filters.pl,
+    filters.purpose,
+    filters.minWeight,
+    filters.maxWeight,
+  ].filter(Boolean).length;
   return (
     <details className="advanced-filters">
       <summary>
-        <Search size={15} />
-        Más filtros: criadero, nacimiento, {cfg.plLabel},{" "}
-        {cfg.catalogs.purpose.label.toLowerCase()} y peso
+        <SlidersHorizontal size={16} aria-hidden="true" />
+        <span>Más filtros</span>
+        {activeCount > 0 && (
+          <span className="filter-count">
+            {activeCount} {activeCount === 1 ? "activo" : "activos"}
+          </span>
+        )}
       </summary>
       <div className="filters advanced-grid">
         <label>
