@@ -17,3 +17,6 @@ android/app/src/main/assets/capacitor.plugins.json
 android/.kotlin/
 
 .stress-output/
+
+core-rs/target/
+src/generated/

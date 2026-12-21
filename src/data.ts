@@ -1,3 +1,4 @@
+import { rustFilter } from "./rust-engine";
 import {
   type Attachment,
   validateAttachments,
@@ -906,35 +907,20 @@ const searchText = (value: string) =>
     .trim();
 const cachedSearch = new WeakMap<Database, Map<string, string>>();
 export function filterBirds(db: Database, f: BirdFilters) {
-  const query = searchText(f.search),
-    byId = new Map(db.birds.map((b) => [b.id, b])),
-    farms = new Map((db.farms || []).map((farm) => [farm.id, farm.name]));
+  if (!Object.values(f).some(Boolean)) return db.birds.slice();
+  const query = searchText(f.search);
+  let byId: Map<string, Bird> | undefined;
+  let farms: Map<string, string> | undefined;
   let texts = cachedSearch.get(db);
   if (!texts) {
     texts = new Map();
     cachedSearch.set(db, texts);
   }
-  return db.birds.filter((b) => {
-    if (
-      (f.breed && b.breed !== f.breed) ||
-      (f.status && b.status !== f.status) ||
-      (f.farmId &&
-        (f.farmId === "unassigned" ? !!b.farmId : b.farmId !== f.farmId)) ||
-      (f.pl &&
-        (f.pl === "unknown"
-          ? !!b.pl
-          : !b.pl || Number(b.pl) !== Number(f.pl))) ||
-      (f.month && b.birth.slice(5, 7) !== f.month) ||
-      (f.year && b.birth.slice(0, 4) !== f.year) ||
-      (f.purpose && b.purpose !== f.purpose) ||
-      (f.minWeight &&
-        (!b.weightKg || Number(b.weightKg) < Number(f.minWeight))) ||
-      (f.maxWeight && (!b.weightKg || Number(b.weightKg) > Number(f.maxWeight)))
-    )
-      return false;
-    if (!query) return true;
+  const searchable = (b: Bird) => {
     let text = texts!.get(b.id);
     if (text === undefined) {
+      byId ??= new Map(db.birds.map((b) => [b.id, b]));
+      farms ??= new Map((db.farms || []).map((farm) => [farm.id, farm.name]));
       text = searchText(
         [
           b.name,
@@ -960,7 +946,29 @@ export function filterBirds(db: Database, f: BirdFilters) {
       );
       texts!.set(b.id, text);
     }
-    return text.includes(query);
+    return text;
+  };
+  const result = rustFilter(db, { ...f, search: query }, searchable);
+  if (result) return result;
+  return db.birds.filter((b) => {
+    if (
+      (f.breed && b.breed !== f.breed) ||
+      (f.status && b.status !== f.status) ||
+      (f.farmId &&
+        (f.farmId === "unassigned" ? !!b.farmId : b.farmId !== f.farmId)) ||
+      (f.pl &&
+        (f.pl === "unknown"
+          ? !!b.pl
+          : !b.pl || Number(b.pl) !== Number(f.pl))) ||
+      (f.month && b.birth.slice(5, 7) !== f.month) ||
+      (f.year && b.birth.slice(0, 4) !== f.year) ||
+      (f.purpose && b.purpose !== f.purpose) ||
+      (f.minWeight &&
+        (!b.weightKg || Number(b.weightKg) < Number(f.minWeight))) ||
+      (f.maxWeight && (!b.weightKg || Number(b.weightKg) > Number(f.maxWeight)))
+    )
+      return false;
+    return !query || searchable(b).includes(query);
   });
 }
 

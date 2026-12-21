@@ -1,5 +1,32 @@
 # Registro Gallero
 
+## Rama experimental rust-v2
+
+La aplicación web conserva React e IndexedDB. La búsqueda y la comprobación de ciclos usan Rust mediante WebAssembly, con respaldo en TypeScript. SQLite todavía se prueba por separado. Las instrucciones de Electron y Capacitor más abajo corresponden a los empaquetadores heredados.
+
+Instala Node 24, un compilador C y Rust estable con rustup. Desde la raíz del repositorio ejecuta
+
+```sh
+rustup target add wasm32-unknown-unknown
+cargo install wasm-bindgen-cli --version 0.2.105 --locked
+npm ci
+npm run dev
+```
+
+Los comandos dev, build y test regeneran el módulo local con Cargo y wasm-bindgen. La versión del CLI debe coincidir con Cargo.lock. Para verificar esta rama ejecuta
+
+```sh
+cargo test --locked --manifest-path core-rs/Cargo.toml
+npm test
+npm run build
+node scripts/compare.mjs
+STRESS_DESKTOP_HEADERS=1 npm run test:stress:browser
+```
+
+La comparación requiere el historial Git de main con el commit 7ee8775. El estrés usa Chromium en Linux o la ruta indicada por CHROMIUM_PATH. En la consola del navegador, document.documentElement.dataset.engine indica el motor activo.
+
+Consulta [paridad](PARITY.md), [cambios](CHANGELOG.md) y [mediciones](BENCHMARKS.md).
+
 Aplicación en español para identificación, genealogía, salud, alojamiento y cuidados responsables. Construida con React, TypeScript y Vite. No requiere servidor de datos ni cuenta propia de la aplicación.
 
 ## Instalar y ejecutar

@@ -1,3 +1,4 @@
+import { rustCycle } from "./rust-engine";
 import type { Bird } from "./data";
 export type AncestorEntry = {
   name: string;
@@ -135,6 +136,8 @@ export function withoutPhotos(bird: Bird): Bird {
   };
 }
 export function ancestryCycle(birds: Bird[]) {
+  const cycle = rustCycle(birds);
+  if (cycle !== undefined) return cycle;
   const byId = new Map(birds.map((b) => [b.id, b])),
     done = new Set<string>(),
     active = new Set<string>();

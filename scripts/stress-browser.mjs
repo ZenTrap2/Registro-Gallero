@@ -43,6 +43,7 @@ await build({
       ".png": "image/png",
       ".jpg": "image/jpeg",
       ".json": "application/json",
+      ".wasm": "application/wasm",
       ".ttf": "font/ttf",
     };
     await context.route("**/*", async (route) => {
@@ -85,6 +86,7 @@ await build({
       }
     });
     await page.goto("https://registro-gallero.test");
+    await page.waitForFunction(() => document.documentElement.dataset.engine === "rust");
     await page
       .getByRole("button", { name: "Registrar gallo", exact: true })
       .waitFor();

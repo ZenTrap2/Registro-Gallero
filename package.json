@@ -14,7 +14,11 @@
     "build:android": "npm run android:sync && node scripts/build-android.mjs",
     "build:windows:installer": "npm run build && node scripts/build-windows.mjs --installer",
     "package:downloads": "node scripts/package-downloads.mjs",
-    "test:stress:browser": "node scripts/stress-browser.mjs"
+    "test:stress:browser": "node scripts/stress-browser.mjs",
+    "build:core": "node scripts/build-core.mjs",
+    "prebuild": "npm run build:core",
+    "predev": "npm run build:core",
+    "pretest": "npm run build:core"
   },
   "dependencies": {
     "@capacitor/android": "^8.6.2",
